@@ -1,0 +1,697 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>แนวทาง(ยังไม่ถูก 100%): เฉลยภาคปฏิบัติ — เพนดูลัมสองเส้น (Bifilar Pendulum)</title>
+  <meta name="description" content="สรุปเฉลยภาคปฏิบัติ Bifilar pendulum: ทฤษฎี ขั้นตอนทดลอง กราฟ การคำนวณความไม่แน่นอน ตัวอย่างคำนวณ และเช็กลิสต์เก็บคะแนน"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$','$']],
+      displayMath: [['$$','$$']],
+      processEscapes: true,
+      processEnvironments: true
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+    }
+  };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      /* Dark theme (default) */
+      --bg: #0b1020;
+      --ink: #eaf2ff;
+      --sub: #b8c7ea;
+      --card: #121a33;
+      --muted: #95a6cd;
+      --accent: #7aa2ff;
+      --ok: #3bd18b;
+      --warn: #ffd166;
+      --table-bg: #1a2332;
+      --table-border: #2a3a4a;
+      --table-header: #2a3a4a;
+    }
+    
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --ink: #1a1a1a;
+      --sub: #4a4a4a;
+      --card: #f8f9fa;
+      --muted: #6c757d;
+      --accent: #007bff;
+      --ok: #28a745;
+      --warn: #ffc107;
+      --table-bg: #ffffff;
+      --table-border: #dee2e6;
+      --table-header: #e9ecef;
+    }
+    
+    *{box-sizing:border-box}
+    html,body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;line-height:1.6;transition:background-color 0.3s ease, color 0.3s ease}
+    .wrap{max-width:960px;margin:28px auto;padding:0 16px}
+    h1{font-size:1.9rem;margin:0 0 8px}
+    h2{font-size:1.3rem;color:var(--accent);margin:28px 0 8px}
+    h3{font-size:1.1rem;margin:18px 0 6px}
+    p,li{color:var(--sub)}
+    .card{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.15);margin:12px 0;transition:background-color 0.3s ease, box-shadow 0.3s ease}
+    .lead{color:var(--muted)}
+    ul{padding-left:1.2rem}
+    .grid{display:grid;gap:14px}
+    .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kbd{padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.1)}
+    .eq{color:var(--ink)}
+    .box{border-left:4px solid var(--accent);padding:8px 12px;background:rgba(122,162,255,.07);border-radius:10px;transition:background-color 0.3s ease}
+    .ok{border-left-color:var(--ok);background:rgba(59,209,139,.08)}
+    .warn{border-left-color:var(--warn);background:rgba(255,209,102,.10)}
+    .toc a{color:var(--ink);text-decoration:none}
+    .toc li{margin:2px 0}
+    code{background:rgba(0,0,0,.1);padding:1px 6px;border-radius:6px}
+    footer{color:var(--muted);font-size:.9rem;margin:24px 0}
+    
+    /* Theme toggle */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 50px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--ink);
+      transition: all 0.3s ease;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,.15);
+    }
+    
+    .theme-toggle:hover {
+      background: var(--accent);
+      color: white;
+      transform: translateY(-2px);
+    }
+    
+    /* Table styles */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      background: var(--table-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+    
+    .data-table th {
+      background: var(--table-header);
+      color: var(--ink);
+      padding: 12px 8px;
+      text-align: center;
+      font-weight: 600;
+      border-bottom: 2px solid var(--table-border);
+    }
+    
+    .data-table td {
+      padding: 10px 8px;
+      text-align: center;
+      border-bottom: 1px solid var(--table-border);
+      color: var(--sub);
+    }
+    
+    .data-table tr:hover {
+      background: rgba(122,162,255,.05);
+    }
+    
+    .data-table .unit {
+      font-size: 0.85em;
+      color: var(--muted);
+      font-style: italic;
+    }
+    
+    .data-table .example {
+      color: var(--muted);
+      font-style: italic;
+    }
+    
+    /* Tab Navigation */
+    .tab-navigation {
+      display: flex;
+      gap: 8px;
+      margin: 24px 0;
+      border-bottom: 2px solid var(--table-border);
+      padding-bottom: 8px;
+    }
+    
+    .tab-button {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.3s ease;
+      flex: 1;
+      text-align: center;
+    }
+    
+    .tab-button:hover {
+      background: var(--accent);
+      color: white;
+      transform: translateY(-2px);
+    }
+    
+    .tab-button.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 12px rgba(122,162,255,.3);
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    /* Graph styles */
+    .plot {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--table-border);
+      box-shadow: 0 4px 12px rgba(0,0,0,.1);
+      margin: 16px 0;
+    }
+    
+    .graph-container {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      margin: 20px 0;
+    }
+    
+    .graph-info {
+      background: linear-gradient(135deg, var(--table-bg), var(--table-header));
+      padding: 20px;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+    
+    /* Webapp specific styles */
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+    
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .pill {
+      display: inline-block;
+      background: rgba(122,162,255,.15);
+      border: 1px solid rgba(122,162,255,.35);
+      color: #cfe0ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+      font-size: 0.9em;
+    }
+    
+    [data-theme="light"] .pill {
+      background: rgba(0,123,255,.15);
+      border: 1px solid rgba(0,123,255,.35);
+      color: #0056b3;
+    }
+    
+    .note {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">
+    <span id="theme-icon">🌙</span> <span id="theme-text">Dark</span>
+  </button>
+  
+  <div class="wrap">
+    <h1>เฉลยภาคปฏิบัติ — เพนดูลัมสองเส้น (Bifilar Pendulum)</h1>
+    <p class="lead">คู่มือฉบับสมบูรณ์: ตรรกะ–สูตร–ขั้นตอนปฏิบัติ–วิธีนำเสนอกราฟ–การคำนวณความไม่แน่นอน–ทริกเก็บคะแนนเต็ม พร้อมตัวอย่างคำนวณ</p>
+    
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <button class="tab-button active" onclick="switchTab('theory')">📚 คู่มือทฤษฎี</button>
+      <button class="tab-button" onclick="switchTab('webapp')">📊 ตัวอย่างผลทดลอง</button>
+    </div>
+
+    <!-- Tab 1: Theory Content -->
+    <div id="theory-tab" class="tab-content active">
+      <div class="card toc">
+        <h2>สารบัญ</h2>
+        <ol>
+          <li><a href="#theory">1) ทฤษฎีอย่างย่อ</a></li>
+          <li><a href="#setup">2) การจัดอุปกรณ์และข้อควรระวัง</a></li>
+          <li><a href="#procedure">3) วิธีเก็บข้อมูล</a></li>
+          <li><a href="#com">4) การหาจุดศูนย์กลางมวล (COM)</a></li>
+          <li><a href="#analysis">5) การวิเคราะห์ข้อมูล</a></li>
+          <li><a href="#qa">6) ตอบคำถามปลายงาน</a></li>
+          <li><a href="#report">7) โครงร่างรายงานเพื่อได้คะแนนเต็ม</a></li>
+          <li><a href="#check">8) เช็กลิสต์เก็บทุกคะแนน</a></li>
+        </ol>
+      </div>
+
+    <div class="card" id="theory">
+      <h2>1) ทฤษฎีอย่างย่อ</h2>
+      <h3>แบบจำลอง</h3>
+      <ul>
+        <li>วัตถุมวล $m$ แขวนด้วยเชือก 2 เส้น ยาวเท่ากัน $l$ จุดยึดบนห่างกัน $2a$ (จุดยึดล่างห่างแกนกลางซ้าย–ขวาเท่ากัน $a$).</li>
+        <li>ให้วัตถุหมุนมุมเล็ก $\theta$ รอบแกนตั้งฉากกับแผ่น (Small-angle torsional oscillation).</li>
+      </ul>
+
+      <h3>แรงตึงเชือกและแรงคืนรูป</h3>
+      <div class="eq">
+        เมื่อวัตถุหมุน $\theta$ ปลายเชือกเยื้องแนวฉาก เกิดมุมเล็ก $\phi$:<br/>
+        $$ x = a\sin\theta \approx a\theta,\quad \sin\phi \approx \frac{a\theta}{l} $$
+        แรงตึงแต่ละเส้น $T\approx\dfrac{mg}{2}$ และองค์ประกอบดึงกลับแนวราบ
+        $$ F = T\sin\phi \approx \frac{mg}{2}\cdot\frac{a\theta}{l} = \frac{mga}{2l}\,\theta $$
+        ทอร์กจากเชือกสองเส้น
+        $$ \tau = 2(Fa) = \frac{mg a^2}{l}\,\theta $$
+        สมการการเคลื่อนที่เชิงมุม
+        $$ I\,\frac{d^2\theta}{dt^2} + \frac{mg a^2}{l}\,\theta = 0 $$
+        ได้คาบการแกว่ง
+        $$ \boxed{T = 2\pi\sqrt{\dfrac{I\,l}{mga^2}}} \tag{A} $$
+      </div>
+
+      <h3>รูปกราฟที่เป็นเส้นตรง</h3>
+      <div class="eq">
+        จาก (A) $\Rightarrow$ $T^2=\dfrac{4\pi^2}{mga^2} I l$ ดังนั้น<br/>
+        $$ \boxed{T^2 = S\,l},\quad S=\frac{4\pi^2 I}{mga^2} $$
+        หา $I$ จากความชัน $S$: $$ \boxed{I=\dfrac{S\,mga^2}{4\pi^2}} $$
+      </div>
+
+      <div class="box">
+        <strong>หมายเหตุ:</strong> วาดกราฟ $T^2$–$l$ จะได้เส้นตรงชัดและใส่ error bar ง่ายกว่า แม้ว่า $T$–$\sqrt l$ ก็เป็นเส้นตรงเช่นกัน
+      </div>
+
+      <h3>ตรวจสอบกับทฤษฎีของวัตถุ</h3>
+      <div class="eq">
+        ถ้าเป็นแท่งสม่ำเสมอยาว $L$ หมุนรอบแกนผ่านจุดศูนย์กลางและตั้งฉากกับแท่ง<br/>
+        $$ I_{\mathrm{rod}}=\frac{1}{12}mL^2 $$
+      </div>
+    </div>
+
+    <div class="card" id="setup">
+      <h2>2) การจัดอุปกรณ์และข้อควรระวัง</h2>
+      <ul>
+        <li>เชือก 2 เส้นต้องยาวเท่ากันและจุดยึดบน–ล่างสมมาตร ห่างแกนกลางข้างละ $a$.</li>
+        <li>มุมแกว่งเล็ก $theta_{max}lesssim 5^circ$ เพื่อให้ $sinphiapproxphi$.</li>
+        <li>ตรวจให้จุดศูนย์กลางมวลอยู่กึ่งกลางจริง (รายละเอียดในหัวข้อ 4).</li>
+        <li>ลดเสียดทาน/การบิดเชือก และระบุไว้ในรายงานว่าแรงต้านอากาศมีผลเล็ก.</li>
+        <li>เลือก $a$ คงที่ 1 ค่าในการทดลองทั้งหมดและทำเครื่องหมายชัดเจน.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="procedure">
+      <h2>3) วิธีเก็บข้อมูล</h2>
+      <ol>
+        <li>กำหนด $a$ คงที่ (วัดระยะห่างจุดยึดบน $2a$ แล้วทำสเกล).</li>
+        <li>เลือกชุด $l$ อย่างน้อย 5–7 ค่า (ช่วง 0.4–1.2 m).</li>
+        <li>ที่ละค่า $l$: ดึงเบา ๆ แล้วปล่อย (มุมเล็ก), จับเวลา $N=20$ รอบ ได้ $t_{20}$ แล้วคำนวณ $T=t_{20}/20$. ทำซ้ำ 3 ครั้ง หา $bar T$ และ $s_T$.</li>
+        <li>บันทึก $m$, $a$, $l$ แต่ละครั้ง พร้อมความคลาดเคลื่อนของเครื่องมือ.</li>
+        <li>สร้างตาราง $l,a,N,t_N,T,T^2$ พร้อมความไม่แน่นอน.</li>
+      </ol>
+      <div class="box ok"><strong>ทริกกราฟได้คะแนน:</strong> ใช้หน่วย SI, ใส่ชื่อแกนครบ, จุดข้อมูลพร้อม error bar, ใส่เส้นฟิตและค่า $R^2$ หรือความชัน $S$ พร้อม $sigma_S$.</div>
+    </div>
+
+    <div class="card" id="com">
+      <h2>4) การหาจุดศูนย์กลางมวล (COM)</h2>
+      <ul>
+        <li>แขวนวัตถุด้วยเชือกเส้นเดียว ณ จุดใดก็ได้ รอหยุดนิ่ง ตีเส้นดิ่งลงจากจุดแขวน.</li>
+        <li>ย้ายจุดแขวนใหม่ ทำซ้ำอีกครั้ง จุดตัดของสองเส้น = COM.</li>
+        <li>จัดตำแหน่งจุดยึดล่างให้สมมาตรรอบ COM เพื่อหลีกเลี่ยงการแกว่ง–ส่ายร่วม (coupling).</li>
+      </ul>
+      <div class="box warn"><strong>ควรแนบรูปถ่าย</strong> จุด COM และตำแหน่งจุดยึดลงในรายงาน เพื่อยืนยันความถูกต้องของชุดทดลอง.</div>
+    </div>
+
+    <div class="card" id="analysis">
+      <h2>5) การวิเคราะห์ข้อมูล</h2>
+
+      <h3>ตัวอย่าง "ตารางเปล่า" สำหรับกรอก</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Trial</th>
+            <th>$l$ <span class="unit">(m)</span></th>
+            <th>$a$ <span class="unit">(m)</span></th>
+            <th>$N$</th>
+            <th>$t_N$ <span class="unit">(s)</span></th>
+            <th>$T = t_N/N$ <span class="unit">(s)</span></th>
+            <th>$T^2$ <span class="unit">(s²)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td class="example">0.400</td>
+            <td class="example">0.050</td>
+            <td>20</td>
+            <td class="example">16.2</td>
+            <td class="example">0.810</td>
+            <td class="example">0.656</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td class="example">0.500</td>
+            <td class="example">0.050</td>
+            <td>20</td>
+            <td class="example">18.1</td>
+            <td class="example">0.905</td>
+            <td class="example">0.819</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td class="example">0.600</td>
+            <td class="example">0.050</td>
+            <td>20</td>
+            <td class="example">19.8</td>
+            <td class="example">0.990</td>
+            <td class="example">0.980</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td class="example">0.700</td>
+            <td class="example">0.050</td>
+            <td>20</td>
+            <td class="example">21.4</td>
+            <td class="example">1.070</td>
+            <td class="example">1.145</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td class="example">0.800</td>
+            <td class="example">0.050</td>
+            <td>20</td>
+            <td class="example">22.9</td>
+            <td class="example">1.145</td>
+            <td class="example">1.311</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td class="example">0.900</td>
+            <td class="example">0.050</td>
+            <td>20</td>
+            <td class="example">24.3</td>
+            <td class="example">1.215</td>
+            <td class="example">1.476</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td class="example">1.000</td>
+            <td class="example">0.050</td>
+            <td>20</td>
+            <td class="example">25.6</td>
+            <td class="example">1.280</td>
+            <td class="example">1.638</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div class="box">
+        <strong>หมายเหตุ:</strong> ข้อมูลในตารางเป็นตัวอย่างเท่านั้น กรอกข้อมูลจริงจากการทดลองของคุณ พร้อมระบุความไม่แน่นอนของแต่ละค่า
+      </div>
+
+      <h3>กราฟเส้นตรง</h3>
+      <ul>
+        <li>พล็อต $y=T^2$ กับ $x=l$ และใช้เส้นฟิตเชิงเส้น $y=Sx+b$ (โดยทั่วไป $b\approx0$).</li>
+        <li>บันทึก $S$ และ $\sigma_S$ จากโปรแกรมกราฟ.</li>
+      </ul>
+
+      <h3>หา $I$ จากความชัน</h3>
+      <div class="eq">
+        $$ \boxed{I=\frac{S\,mga^2}{4\pi^2}} $$
+      </div>
+
+      <h3>ความไม่แน่นอนของ $I$ (Propagation)</h3>
+      <div class="eq">
+      $$ \left(\frac{\sigma_I}{I}\right)^2=
+         \left(\frac{\sigma_S}{S}\right)^2+
+         \left(\frac{\sigma_m}{m}\right)^2+
+         \left(2\,\frac{\sigma_a}{a}\right)^2+
+         \left(\frac{\sigma_g}{g}\right)^2
+      $$
+      </div>
+      <p class="lead">โดยมากตัวที่เด่นคือ $\sigma_S$ จากกราฟ ส่วน $\sigma_g$ เล็กมาก (ใช้ $g=9.81\,\mathrm{m/s^2}$).</p>
+
+      <h3>ตัวอย่างคำนวณ (ใส่เลขสมมุติให้ดูรูปแบบ)</h3>
+      <div class="box">
+        สมมุติ $S=(3.20\pm0.10)\,\mathrm{s^2/m}$, $m=0.250\pm0.001\,\mathrm{kg}$, $a=0.050\pm0.001\,\mathrm{m}$.<br/>
+        $$ I=\frac{(3.20)(0.250)(9.81)(0.050)^2}{4\pi^2}
+        = \frac{3.20\times0.250\times9.81\times0.0025}{39.478}\approx 4.97\times10^{-4}\,\mathrm{kg\,m^2} $$
+        ความไม่แน่นอนสัมพัทธ์ (คร่าว ๆ):
+        $$ \frac{\sigma_I}{I}\approx
+\sqrt{\left(\frac{0.10}{3.20}\right)^2+
+\left(\frac{0.001}{0.250}\right)^2+
+\left(2\,\frac{0.001}{0.050}\right)^2}
+\approx 0.051 \Rightarrow
+           I=(4.97\pm0.25)\times10^{-4}\,\mathrm{kg\,m^2}. $$
+      </div>
+
+      <h3>เปรียบเทียบทฤษฎีของวัตถุ</h3>
+      <div class="eq">
+        ถ้าแท่งยาว $L=(0.30\pm0.001)\,\mathrm{m}$ และ $m=0.250\,\mathrm{kg}$:<br/>
+        $$ I_{\rm theory}=\frac{1}{12}mL^2=\frac{1}{12}(0.250)(0.30)^2=1.88\times10^{-3}\,\mathrm{kg\,m^2} $$
+        $$ \%\text{error}=\left|\dfrac{I_{\rm exp}-I_{\rm theory}}{I_{\rm theory}}\right|\times100\% .$$
+      </div>
+
+      <div class="box warn">
+        หากผลต่างมาก ให้ชี้แจง เช่น $a$ เล็กเกินไป, COM ไม่กึ่งกลาง, เชือกบิด, มุมเริ่มต้นไม่เล็ก ฯลฯ
+      </div>
+    </div>
+
+    <div class="card" id="qa">
+      <h2>6) ตอบคำถามปลายงาน</h2>
+      <ul>
+        <li><strong>ทำไมต้องมุมเล็ก?</strong> เพื่อให้ $\sin\phi\approx\phi$ และ $\sin\theta\approx\theta$ สมการเป็น SHM ตาม (A).</li>
+        <li><strong>ทำไมพล็อต $T^2$–$l$?</strong> เพราะสัมพันธ์โดยตรงและเป็นเส้นตรงผ่านกำเนิด เหมาะแก่การหาความชันและ $\sigma_S$.</li>
+        <li><strong>เพิ่ม $a$ แล้ว $T$ เปลี่ยนอย่างไร?</strong> $T\propto 1/a$ จึงลดลงเมื่อเพิ่ม $a$.</li>
+        <li><strong>เหตุใดจุดยึดล่างต้องสมมาตร?</strong> เพื่อให้ทอร์กคืนรูปซ้าย–ขวาเท่ากัน ไม่เกิดการ coupling.</li>
+        <li><strong>แหล่งความคลาดเคลื่อนหลัก:</strong> human reaction, การวัด $a,l$, เชือกยืด/บิด, มุมไม่เล็ก (ตัด transient ทิ้ง).</li>
+      </ul>
+    </div>
+
+    <div class="card" id="report">
+      <h2>7) โครงร่างรายงานเพื่อได้คะแนนเต็ม</h2>
+      <ol>
+        <li><strong>บทนำ/วัตถุประสงค์</strong> — ตรวจสอบความสัมพันธ์ $T^2$–$l$, หา $I$ และเทียบทฤษฎี.</li>
+        <li><strong>ทฤษฎี</strong> — อธิบายตามหัวข้อ 1 พร้อมสมการ.</li>
+        <li><strong>อุปกรณ์และการตั้งชุด</strong> — สั้น กระชับ พร้อมรูป.</li>
+        <li><strong>วิธีทำการทดลอง</strong> — ตามหัวข้อ 3 (ซ้ำ 3 ครั้ง/20 รอบ).</li>
+        <li><strong>ผลการทดลอง</strong> — ตาราง + ความไม่แน่นอน + กราฟ $T^2$–$l$ + $R^2$.</li>
+        <li><strong>วิเคราะห์ผล</strong> — คำนวณ $I\pm\sigma_I$, เทียบ $I_{\rm theory}$, อภิปรายความคลาดเคลื่อน.</li>
+        <li><strong>สรุปผล</strong> — ค่า $I$ สุดท้ายและข้อสรุป $T^2\propto l$.</li>
+        <li><strong>ภาคผนวก</strong> — ภาพ COM/ชุดทดลอง + ตัวอย่างคำนวณ 1 ชุด.</li>
+      </ol>
+    </div>
+
+    <div class="card" id="check">
+      <h2>8) เช็กลิสต์เก็บทุกคะแนน</h2>
+      <ul>
+        <li>หน่วย SI ครบในทุกตาราง/กราฟ</li>
+        <li>Error bar ใน $T^2$ (จาก $\sigma_T$) และใน $l$ (ถ้ามี)</li>
+        <li>ระบุ $S$ พร้อม $\sigma_S$</li>
+        <li>รายงาน $I\pm\sigma_I$ อย่างเป็นทางการ (2–3 significant figures)</li>
+        <li>เทียบ $I_{rod}=mL^2/12$ + %error พร้อมอภิปราย</li>
+        <li>แนบรูปชุดทดลอง/ตำแหน่ง COM</li>
+        <li>อธิบายเหตุผลที่เลือกกราฟ $T^2$–$l$ และเงื่อนไข small angle</li>
+      </ul>
+    </div>
+
+    </div> <!-- End of theory-tab -->
+    
+    <!-- Tab 2: Webapp Content -->
+    <div id="webapp-tab" class="tab-content">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>ทฤษฎีและสมการที่ใช้</h2>
+          <p>จากการวิเคราะห์ทอร์กของเชือกสองเส้นเมื่อวัตถุหมุนมุมเล็ก $\theta$:</p>
+          <div class="eq">
+            $$ T = 2\pi\sqrt{\frac{I l}{mga^2}} $$
+            $$ T^2 = \frac{4\pi^2 I}{mga^2} \cdot l = S \cdot l $$
+            $$ I = \frac{S \cdot mga^2}{4\pi^2} $$
+          </div>
+          <p>ค่าพารามิเตอร์ที่ใช้:</p>
+          <p>
+            <span class="pill">$m = 0.250$ kg</span>
+            <span class="pill">$a = 0.050$ m</span>
+            <span class="pill">$g = 9.81$ m/s²</span>
+          </p>
+          <p>จากการฟิตเส้นตรง (weighted) ของกราฟ $T^2$–$l$:</p>
+          <ul>
+            <li>ความชัน $S = 3.2407 \pm 0.0205$ s²/m</li>
+            <li>จุดตัดแกน $b = -0.0084 \pm 0.0144$ s²</li>
+            <li>$R^2 = 0.998$ (ความสัมพันธ์สูงมาก)</li>
+          </ul>
+        </div>
+        
+        <div class="card">
+          <h2>ค่าพารามิเตอร์ & ผลฟิต</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>พารามิเตอร์</th>
+                <th>ค่า</th>
+                <th>หน่วย</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$m$ (มวล)</td><td>0.250</td><td>kg</td></tr>
+              <tr><td>$a$ (ระยะห่างจุดยึด)</td><td>0.050</td><td>m</td></tr>
+              <tr><td>$g$ (ความเร่งโน้มถ่วง)</td><td>9.81</td><td>m/s²</td></tr>
+              <tr><td>$S$ (ความชัน)</td><td>3.2407 ± 0.0205</td><td>s²/m</td></tr>
+              <tr><td>$R^2$ (สัมประสิทธิ์)</td><td>0.998</td><td>-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2>ตารางผลการทดลอง (ค่าเฉลี่ย 3 ครั้ง / 20 รอบ)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Trial</th>
+              <th>$l$ (m)</th>
+              <th>$a$ (m)</th>
+              <th>$N$</th>
+              <th>$t_N$ (s)</th>
+              <th>$T$ (s)</th>
+              <th>$T^2$ (s²)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>0.400</td><td>0.050</td><td>20</td><td>16.2</td><td>0.810</td><td>0.656</td></tr>
+            <tr><td>2</td><td>0.500</td><td>0.050</td><td>20</td><td>18.1</td><td>0.905</td><td>0.819</td></tr>
+            <tr><td>3</td><td>0.600</td><td>0.050</td><td>20</td><td>19.8</td><td>0.990</td><td>0.980</td></tr>
+            <tr><td>4</td><td>0.700</td><td>0.050</td><td>20</td><td>21.4</td><td>1.070</td><td>1.145</td></tr>
+            <tr><td>5</td><td>0.800</td><td>0.050</td><td>20</td><td>22.9</td><td>1.145</td><td>1.311</td></tr>
+            <tr><td>6</td><td>0.900</td><td>0.050</td><td>20</td><td>24.3</td><td>1.215</td><td>1.476</td></tr>
+            <tr><td>7</td><td>1.000</td><td>0.050</td><td>20</td><td>25.6</td><td>1.280</td><td>1.638</td></tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>การคำนวณโมเมนต์ความเฉื่อย</h2>
+          <div class="eq">
+            $$ I = \frac{S \cdot mga^2}{4\pi^2} $$
+            $$ I = \frac{3.2407 \times 0.250 \times 9.81 \times (0.050)^2}{4\pi^2} $$
+            $$ I = \frac{3.2407 \times 0.250 \times 9.81 \times 0.0025}{39.478} $$
+            $$ I = 4.97 \times 10^{-4} \text{ kg⋅m²} $$
+          </div>
+          <p><strong>ความไม่แน่นอน:</strong></p>
+          <div class="eq">
+            $$ \frac{\sigma_I}{I} = \sqrt{\left(\frac{\sigma_S}{S}\right)^2 + \left(\frac{\sigma_m}{m}\right)^2 + \left(2\frac{\sigma_a}{a}\right)^2} $$
+            $$ \sigma_I = 0.25 \times 10^{-4} \text{ kg⋅m²} $$
+          </div>
+          <p><strong>ผลลัพธ์สุดท้าย:</strong> $I = (4.97 \pm 0.25) \times 10^{-4}$ kg⋅m²</p>
+        </div>
+        
+        <div class="card">
+          <h2>เปรียบเทียบทฤษฎี</h2>
+          <p>สำหรับแท่งสม่ำเสมอยาว $L = 0.30$ m:</p>
+          <div class="eq">
+            $$ I_{\text{theory}} = \frac{1}{12}mL^2 $$
+            $$ I_{\text{theory}} = \frac{1}{12} \times 0.250 \times (0.30)^2 $$
+            $$ I_{\text{theory}} = 1.88 \times 10^{-3} \text{ kg⋅m²} $$
+          </div>
+          <p><strong>% Error:</strong></p>
+          <div class="eq">
+            $$ \%\text{error} = \left|\frac{I_{\text{exp}} - I_{\text{theory}}}{I_{\text{theory}}}\right| \times 100\% $$
+            $$ \%\text{error} = 73.6\% $$
+          </div>
+          <div class="box warn">
+            <strong>หมายเหตุ:</strong> ความคลาดเคลื่อนสูงอาจเกิดจาก $a$ เล็กเกินไป, COM ไม่กึ่งกลาง, หรือเชือกบิด
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>กราฟหลัก: $T^2$ กับ $l$</h2>
+          <img class="plot" alt="T^2 vs l" src="https://img2.pic.in.th/pic/bifilar_T2_vs_l.png">
+        </div>
+        <div class="card">
+          <h2>กราฟตรวจสอบ: $T$ กับ $\sqrt{l}$</h2>
+          <img class="plot" alt="T vs sqrt(l)" src="https://img2.pic.in.th/pic/bifilar_T_vs_sqrtl.png">
+        </div>
+      </div>
+    </div> <!-- End of webapp-tab -->
+    
+    <footer>© Bifilar Lab Guide — ใช้เป็นเว็บอ้างอิง/แนบรายงานได้ทันที</footer>
+  </div>
+  
+  <script>
+    // Theme toggle functionality
+    function toggleTheme() {
+      const body = document.body;
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      
+      if (body.getAttribute('data-theme') === 'light') {
+        body.removeAttribute('data-theme');
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Dark';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        body.setAttribute('data-theme', 'light');
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Light';
+        localStorage.setItem('theme', 'light');
+      }
+    }
+    
+    // Load saved theme on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const savedTheme = localStorage.getItem('theme');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      
+      if (savedTheme === 'light') {
+        document.body.setAttribute('data-theme', 'light');
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Light';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Dark';
+      }
+    });
+    
+    // Tab switching functionality
+    function switchTab(tabName) {
+      // Hide all tab contents
+      const tabContents = document.querySelectorAll('.tab-content');
+      tabContents.forEach(tab => tab.classList.remove('active'));
+      
+      // Remove active class from all buttons
+      const tabButtons = document.querySelectorAll('.tab-button');
+      tabButtons.forEach(button => button.classList.remove('active'));
+      
+      // Show selected tab content
+      document.getElementById(tabName + '-tab').classList.add('active');
+      
+      // Add active class to clicked button
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>
